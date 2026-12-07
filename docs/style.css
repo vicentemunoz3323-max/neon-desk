@@ -194,3 +194,20 @@ body.vertical #fondo {
     radial-gradient(700px 900px at 25% 85%, rgba(90,60,255,.45), transparent 60%),
     linear-gradient(225deg, #0a3d8f 0%, #0b2a6b 45%, #091c55 100%);
 }
+
+/* Celular: los botones de arriba se apilan a la derecha para que siempre quepan */
+.btn-update, .btn-tema, .btn-sustos { white-space: nowrap; }
+@media (max-width: 600px) {
+  body .btn-update, body .btn-tema, body .btn-sustos {
+    left: auto; right: calc(12px + env(safe-area-inset-right));
+    min-height: 40px; padding: 8px 12px; font-size: 13px;
+  }
+  body .btn-update { top: calc(12px + env(safe-area-inset-top)); padding: 10px; }
+  body .btn-tema { top: calc(60px + env(safe-area-inset-top)); }
+  body .btn-sustos { top: calc(108px + env(safe-area-inset-top)); }
+  /* Si no hay botón de actualizar, todo sube un lugar */
+  body .btn-update[hidden] ~ .btn-tema, body .solo-tema { top: calc(12px + env(safe-area-inset-top)); }
+  body .btn-sustos.sin-upd { top: calc(60px + env(safe-area-inset-top)); }
+  /* El aviso de actualización sale debajo de los botones */
+  body .toast { top: calc(160px + env(safe-area-inset-top)); }
+}
