@@ -240,7 +240,7 @@
 
   let guardado = null;
   try { guardado = localStorage.getItem('neon_terror'); } catch (e) {}
-  aplicar(guardado === null ? true : guardado === '1');   // la primera vez arranca en terror
+  aplicar(guardado === '1');   // arranca en modo Navidad; T cambia a terror
   const hint = document.getElementById('hint');
   if (hint) hint.textContent += ' · T: modo terror';
 })();

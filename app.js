@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const azar = (a, b) => a + Math.random() * (b - a);
 const elegir = (l) => l[Math.floor(Math.random() * l.length)];
-const COLORES = ['#ff6fb3', '#ff9fd2', '#ffd36b', '#7fe7ff', '#b08cff', '#ff5a8a', '#9ef0c8'];
+const COLORES = ['#ff3b4a', '#ff7a85', '#ffd36b', '#fff3d6', '#3dff8a', '#2ecc71', '#ffb52e'];
 
 /* ---------- Escalar el escenario para que siempre llene la ventana ---------- */
 const stage = $('stage');
@@ -141,7 +141,7 @@ for (const [d, cls] of RUTAS) {
   for (let i = 0; i < n; i++) {
     const c = document.createElementNS(svgNS, 'circle');
     c.setAttribute('r', '4.5');
-    c.setAttribute('fill', cls ? '#9ff3ff' : '#b4ffd2');
+    c.setAttribute('fill', cls ? '#fff1b8' : '#ff8a94');
     $('wire-pulses').appendChild(c);
     pulsos.push({ p, c, largo, pos: Math.random(), vel: azar(90, 170) / largo });
   }

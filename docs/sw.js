@@ -1,12 +1,13 @@
 /* Service worker de Neon Desk
    Guarda la app en el celular para que abra sin internet.
    Para publicar una actualización: cambia VERSION (y sube los archivos). */
-const VERSION = '1.3.0';
+const VERSION = '1.6.0';
 const CACHE = 'neon-desk-' + VERSION;
 const ARCHIVOS = [
   './',
   './index.html',
   './style.css',
+  './navidad.css',
   './app.js',
   './terror.css',
   './terror.js',
