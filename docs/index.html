@@ -2,165 +2,248 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>Neon Desk</title>
-  <meta name="description" content="Animación de escritorio de desarrollo web con estilo neón.">
-  <meta name="theme-color" content="#08341b">
-
-  <!-- PWA -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Neon Desk">
-
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="navidad.css">
-  <link rel="stylesheet" href="terror.css">
-  <link rel="stylesheet" href="sustos.css">
+  <meta name="apple-mobile-web-app-title" content="ORT Tienda">
+  <title>ORT Tienda</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="tienda.css">
 </head>
 <body>
-  <div id="fondo">
-    <div id="bokeh"></div>
-
-    <!-- Escenario: 1600x1000 en horizontal, 1000x1900 en vertical (se reacomoda solo) -->
-    <div id="stage">
-
-      <!-- Cables punteados y pulsos -->
-      <svg id="wires" viewBox="0 0 1600 1000" aria-hidden="true">
-        <defs>
-          <filter id="brillo" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="b"/>
-            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <g id="wire-paths"></g>
-        <g id="wire-pulses" filter="url(#brillo)"></g>
-      </svg>
-
-      <!-- Etiquetas de lenguajes con anillos neón -->
-      <div class="tag tag-html" style="left:820px; top:92px" data-v="740,64">
-        <span class="chev">&lsaquo;</span>HTML<span class="chev">&rsaquo;</span>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="">
+        <span>ORT Tienda</span>
       </div>
-      <div class="ring ring-sm ring-cyan" style="left:1132px; top:44px" data-v="770,150"></div>
-      <div class="tag" style="left:1196px; top:56px" data-v="830,160">CSS</div>
-      <div class="ring ring-md ring-green" style="left:1300px; top:150px" data-v="770,230"><span class="arc"></span></div>
-      <div class="tag" style="left:1396px; top:176px" data-v="866,256">JS</div>
-      <div class="ring ring-sm ring-pink" style="left:1166px; top:318px" data-v="800,500"></div>
-      <div class="tag" style="left:1232px; top:330px" data-v="860,510">PHP</div>
-      <div class="ring ring-xl ring-pink" style="left:150px; top:70px" data-v="90,90"><span class="glow"></span></div>
+      <nav aria-label="Secciones">
+        <a href="#catalogo" class="nav-link active" data-sec="catalogo">Catálogo</a>
+        <a href="#carrito" class="nav-link" data-sec="carrito">Carrito <span class="badge" id="badge-carrito" hidden>0</span></a>
+        <a href="#calculadora" class="nav-link" data-sec="calculadora">Calculadora</a>
+        <a href="#productos" class="nav-link" data-sec="productos">Productos</a>
+      </nav>
+      <div class="nav-acciones">
+        <button class="upd-btn" id="btn-update" type="button" title="Buscar actualizaciones" aria-label="Buscar actualizaciones">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+          <i class="punto"></i>
+        </button>
+      </div>
+    </div>
+  </header>
 
-      <!-- Planta -->
-      <svg class="planta" style="left:600px; top:140px" data-v="545,120" width="170" height="160" viewBox="0 0 170 160" aria-hidden="true">
-        <ellipse cx="85" cy="122" rx="56" ry="32" fill="#e9eef8"/>
-        <ellipse cx="85" cy="116" rx="44" ry="22" fill="#3a2a22"/>
-        <g class="hojas"><ellipse cx="85" cy="58" rx="13" ry="34" fill="#1e8f3e" transform="rotate(-75 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="34" fill="#239a44" transform="rotate(75 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="40" fill="#2fbf55" transform="rotate(-50 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="40" fill="#2bb150" transform="rotate(50 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="44" fill="#3fd066" transform="rotate(-25 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="44" fill="#3acb61" transform="rotate(25 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="46" fill="#53e07a" transform="rotate(0 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="30" fill="#6cf08e" transform="rotate(-12 85 100)"/><ellipse cx="85" cy="58" rx="13" ry="30" fill="#66ea88" transform="rotate(12 85 100)"/></g>
-      </svg>
+  <main>
+    <!-- ===================== CATÁLOGO ===================== -->
+    <section class="section active" id="sec-catalogo" aria-labelledby="t-catalogo">
+      <div class="sec-head">
+        <div>
+          <h1 id="t-catalogo">Catálogo</h1>
+          <p class="lead">Escoge tus productos y agrégalos al carrito.</p>
+        </div>
+        <label class="buscador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="buscar" placeholder="Buscar producto…" autocomplete="off">
+        </label>
+      </div>
 
-      <!-- Tableta -->
-      <div class="tablet" style="left:110px; top:240px" data-v="90,350">
-        <div class="tablet-screen">
-          <div class="tablet-top"><span></span><span></span><span></span></div>
-          <div class="tablet-title">ENGINE<br>......</div>
-          <div class="tablet-bar"><i></i></div>
-          <div class="tablet-avatar"></div>
+      <div class="carrusel" id="carrusel" aria-roledescription="carrusel" aria-label="Productos destacados">
+        <div class="carrusel-pista" id="carrusel-pista"></div>
+        <button class="car-flecha izq" id="car-ant" type="button" aria-label="Anterior">‹</button>
+        <button class="car-flecha der" id="car-sig" type="button" aria-label="Siguiente">›</button>
+        <div class="car-puntos" id="car-puntos"></div>
+      </div>
+
+      <div class="chips" id="chips" role="tablist" aria-label="Categorías"></div>
+      <div class="grid" id="grid"></div>
+      <div class="vacio" id="vacio-catalogo" hidden>No hay productos que coincidan.</div>
+    </section>
+
+    <!-- ===================== CARRITO ===================== -->
+    <section class="section" id="sec-carrito" aria-labelledby="t-carrito">
+      <div class="sec-head">
+        <div>
+          <h1 id="t-carrito">Carrito</h1>
+          <p class="lead">Revisa cantidades, cobra y calcula el cambio.</p>
         </div>
       </div>
-
-      <!-- Tarjetas pequeñas (iconos de UI) -->
-      <div class="card card-lines" style="left:322px; top:100px" data-v="290,90"><i></i><i></i><i></i><i></i></div>
-      <div class="card card-img" style="left:322px; top:172px" data-v="290,162">
-        <svg viewBox="0 0 60 44"><circle cx="40" cy="12" r="5"/><path d="M4 40 L22 18 L34 30 L42 24 L56 40 Z"/></svg>
-      </div>
-      <div class="chevrons" style="left:130px; top:600px" data-v="720,1300">&laquo;</div>
-      <div class="card card-check" style="left:110px; top:690px" data-v="700,1390"><i></i><i></i><i></i></div>
-      <div class="card card-mail" style="left:110px; top:790px" data-v="700,1480">
-        <svg viewBox="0 0 60 44"><rect x="3" y="4" width="54" height="36" rx="3"/><path d="M3 6 L30 26 L57 6"/></svg>
-      </div>
-      <div class="card card-video" style="left:224px; top:722px" data-v="820,1435">
-        <svg viewBox="0 0 60 44"><circle cx="30" cy="22" r="14"/><path d="M26 15 L37 22 L26 29 Z"/></svg>
-      </div>
-      <svg class="mini-chart" style="left:110px; top:880px" data-v="690,1580" width="130" height="60" viewBox="0 0 130 60" aria-hidden="true">
-        <path id="mini-area" fill="rgba(255,120,190,.35)" stroke="#ff8fd0" stroke-width="2"/>
-      </svg>
-
-      <!-- Columnas de código -->
-      <div class="code-col" id="code-a" style="left:452px; top:90px; width:130px; height:230px" data-v="400,70,130,230"></div>
-      <div class="code-col" id="code-b" style="left:1012px; top:120px; width:120px; height:470px" data-v="470,1320,120,330"></div>
-      <div class="code-col" id="code-c" style="left:1372px; top:540px; width:130px; height:330px" data-v="300,1320,130,330"></div>
-      <div class="code-col" id="code-d" style="left:800px; top:150px; width:160px; height:160px" data-v="460,360,160,160"></div>
-
-      <!-- Laptop -->
-      <div class="laptop" style="left:450px; top:330px" data-v="150,640">
-        <div class="lid">
-          <div class="screen" id="screen">
-            <div class="autor"><span class="prompt">$</span> <span id="autor-txt"></span><span class="autor-cursor"></span></div>
-            <div class="cursor-line" id="typing"></div>
+      <div class="carrito-layout">
+        <div class="tarjeta">
+          <div class="lista-carrito" id="lista-carrito"></div>
+          <div class="vacio" id="vacio-carrito" hidden>
+            El carrito está vacío.
+            <button class="btn btn-sec" type="button" data-ir="catalogo">Ir al catálogo</button>
           </div>
         </div>
-        <div class="hinge"></div>
-        <div class="base">
-          <div class="keyboard" id="keyboard"></div>
-          <div class="trackpad"></div>
+        <aside class="tarjeta resumen">
+          <h2>Resumen</h2>
+          <dl class="totales">
+            <div><dt>Artículos</dt><dd id="r-art">0</dd></div>
+            <div><dt>Subtotal</dt><dd id="r-sub">$0.00</dd></div>
+            <div class="fila-desc">
+              <dt><label for="descuento">Descuento</label></dt>
+              <dd><span class="input-sufijo"><input type="number" id="descuento" min="0" max="100" step="1" value="0" inputmode="numeric"><span>%</span></span></dd>
+            </div>
+            <div><dt>Ahorro</dt><dd id="r-desc">−$0.00</dd></div>
+            <div><dt><label class="check"><input type="checkbox" id="con-iva" checked> IVA 16 %</label></dt><dd id="r-iva">$0.00</dd></div>
+            <div class="total"><dt>Total</dt><dd id="r-total">$0.00</dd></div>
+          </dl>
+          <div class="pago">
+            <label for="pago">Paga con</label>
+            <span class="input-prefijo"><span>$</span><input type="number" id="pago" min="0" step="0.01" placeholder="0.00" inputmode="decimal"></span>
+            <div class="billetes" id="billetes"></div>
+            <div class="cambio" id="cambio">Cambio: <b>$0.00</b></div>
+          </div>
+          <button class="btn btn-grande" id="btn-cobrar" type="button">Cobrar</button>
+          <button class="btn btn-sec" id="btn-vaciar" type="button">Vaciar carrito</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== CALCULADORA ===================== -->
+    <section class="section" id="sec-calculadora" aria-labelledby="t-calc">
+      <div class="sec-head">
+        <div>
+          <h1 id="t-calc">Calculadora</h1>
+          <p class="lead">También funciona con el teclado. Enter para el resultado, Esc para borrar.</p>
         </div>
       </div>
-
-      <!-- Taza de café -->
-      <div class="cafe" style="left:1060px; top:186px" data-v="660,350">
-        <svg class="vapor" width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
-          <path d="M30 80 C20 60 42 50 32 30 C26 18 36 10 34 2"/>
-          <path d="M46 80 C36 60 58 50 48 30 C42 18 52 10 50 2"/>
-          <path d="M62 80 C52 60 74 50 64 30 C58 18 68 10 66 2"/>
-        </svg>
-        <div class="taza"><div class="liquido"></div></div>
-        <div class="asa"></div>
-      </div>
-
-      <!-- Teléfono -->
-      <div class="phone" style="left:1190px; top:420px" data-v="110,1310">
-        <div class="phone-screen">
-          <div class="phone-avatar"></div>
-          <div class="phone-bar"><i></i></div>
-          <svg class="phone-chart" viewBox="0 0 120 60"><path id="phone-line" fill="none" stroke="#5ff2ff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <div class="calc-layout">
+        <div class="calc tarjeta">
+          <div class="calc-pantalla">
+            <div class="calc-expr" id="calc-expr">&nbsp;</div>
+            <div class="calc-valor" id="calc-valor" aria-live="polite">0</div>
+          </div>
+          <div class="calc-teclas" id="calc-teclas">
+            <button type="button" class="t fn" data-k="C">C</button>
+            <button type="button" class="t fn" data-k="⌫" aria-label="Borrar">⌫</button>
+            <button type="button" class="t fn" data-k="%">%</button>
+            <button type="button" class="t op" data-k="/">÷</button>
+            <button type="button" class="t" data-k="7">7</button>
+            <button type="button" class="t" data-k="8">8</button>
+            <button type="button" class="t" data-k="9">9</button>
+            <button type="button" class="t op" data-k="*">×</button>
+            <button type="button" class="t" data-k="4">4</button>
+            <button type="button" class="t" data-k="5">5</button>
+            <button type="button" class="t" data-k="6">6</button>
+            <button type="button" class="t op" data-k="-">−</button>
+            <button type="button" class="t" data-k="1">1</button>
+            <button type="button" class="t" data-k="2">2</button>
+            <button type="button" class="t" data-k="3">3</button>
+            <button type="button" class="t op" data-k="+">+</button>
+            <button type="button" class="t fn" data-k="(">(</button>
+            <button type="button" class="t" data-k="0">0</button>
+            <button type="button" class="t" data-k=".">.</button>
+            <button type="button" class="t igual" data-k="=">=</button>
+          </div>
+          <div class="calc-extra">
+            <button type="button" class="btn btn-sec" data-k=")">)</button>
+            <button type="button" class="btn btn-sec" id="calc-usar-total">Usar total del carrito</button>
+          </div>
+        </div>
+        <div class="tarjeta historial">
+          <div class="hist-head"><h2>Historial</h2><button type="button" class="btn-link" id="calc-limpiar-hist">Limpiar</button></div>
+          <ol id="calc-hist"></ol>
+          <p class="hint" id="calc-hist-vacio">Aquí aparecen tus operaciones. Tócalas para reusar el resultado.</p>
         </div>
       </div>
+    </section>
 
-      <!-- Ecualizador inferior -->
-      <div class="eq" id="eq" style="left:560px; top:930px" data-v="200,1770"></div>
+    <!-- ===================== PRODUCTOS ===================== -->
+    <section class="section" id="sec-productos" aria-labelledby="t-prod">
+      <div class="sec-head">
+        <div>
+          <h1 id="t-prod">Productos</h1>
+          <p class="lead">Agrega, edita o elimina productos y categorías.</p>
+        </div>
+        <button class="btn" id="btn-nuevo" type="button">+ Agregar producto</button>
+      </div>
+      <div class="admin-layout">
+        <div class="tarjeta">
+          <div class="admin-filtros">
+            <label class="buscador chico">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="buscar-admin" placeholder="Buscar…" autocomplete="off">
+            </label>
+            <select id="filtro-cat" aria-label="Filtrar por categoría"></select>
+          </div>
+          <div class="tabla-wrap">
+            <table class="tabla">
+              <thead><tr><th></th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th>Destacado</th><th class="acc">Acciones</th></tr></thead>
+              <tbody id="tabla-prod"></tbody>
+            </table>
+          </div>
+          <div class="vacio" id="vacio-admin" hidden>Sin productos. Presiona “Agregar producto”.</div>
+        </div>
+        <aside class="tarjeta categorias">
+          <h2>Categorías</h2>
+          <form class="cat-form" id="cat-form">
+            <input type="text" id="cat-nombre" placeholder="Nueva categoría" maxlength="30" required>
+            <input type="color" id="cat-color" value="#1d5ccf" aria-label="Color">
+            <button class="btn" type="submit">Agregar</button>
+          </form>
+          <ul class="cat-lista" id="cat-lista"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="firma">
+    <span class="firma-v" aria-hidden="true"><svg viewBox="0 0 32 29" width="16" height="14.5"><path d="M16 28.2 13.8 26.2C5.9 19.1.8 14.5.8 8.8.8 4.2 4.4.6 9 .6c2.6 0 5.1 1.2 7 3.1C17.9 1.8 20.4.6 23 .6c4.6 0 8.2 3.6 8.2 8.2 0 5.7-5.1 10.3-13 17.4z" fill="#d93025"/><text x="16" y="17.6" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">V</text></svg></span>
+    <span>Desarrollado por el equipo de Philo Ort Team</span>
+    <span class="version" id="version-app">Versión 2.0.0</span>
+    <span class="familia">An app from the ORT Engine software family</span>
+  </footer>
+
+  <!-- Ventana: agregar / editar producto -->
+  <div class="modal-fondo" id="modal-prod" hidden>
+    <form class="modal" id="form-prod" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <h2 id="modal-titulo">Agregar producto</h2>
+      <div class="form-grid">
+        <label class="campo ancho">Nombre<input type="text" id="p-nombre" maxlength="60" required></label>
+        <label class="campo">Precio<span class="input-prefijo"><span>$</span><input type="number" id="p-precio" min="0" step="0.01" required inputmode="decimal"></span></label>
+        <label class="campo">Stock<input type="number" id="p-stock" min="0" step="1" value="10" required inputmode="numeric"></label>
+        <label class="campo">Categoría<select id="p-cat"></select></label>
+        <label class="campo check-campo"><span><input type="checkbox" id="p-dest"> Destacado (sale en el carrusel)</span></label>
+        <label class="campo ancho">Descripción<textarea id="p-desc" rows="2" maxlength="200"></textarea></label>
+        <div class="campo ancho">
+          Imagen
+          <div class="img-pick">
+            <div class="img-prev" id="p-img-prev"></div>
+            <div class="img-btns">
+              <label class="btn btn-sec">Escoger imagen<input type="file" id="p-img" accept="image/*" hidden></label>
+              <button type="button" class="btn-link" id="p-img-quitar">Quitar imagen</button>
+              <span class="hint">Si no pones imagen, se usa un ícono con el color de la categoría.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="error" id="p-error" hidden></p>
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-sec" id="p-cancelar">Cancelar</button>
+        <button type="submit" class="btn" id="p-guardar">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Confirmación -->
+  <div class="modal-fondo" id="modal-conf" hidden>
+    <div class="modal chico" role="alertdialog" aria-modal="true" aria-labelledby="conf-titulo">
+      <h2 id="conf-titulo">¿Seguro?</h2>
+      <p id="conf-texto"></p>
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-sec" id="conf-no">Cancelar</button>
+        <button type="button" class="btn btn-peligro" id="conf-si">Sí</button>
+      </div>
     </div>
   </div>
 
-  <!-- Botón de actualizar -->
-  <button id="btn-update" class="btn-update" type="button" title="Buscar actualizaciones">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
-    <span>Actualizar</span>
-    <i class="punto"></i>
-  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Notificación (actualizaciones / instalar) -->
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <div class="toast-icono">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
-    </div>
-    <div class="toast-cuerpo">
-      <strong id="toast-titulo"></strong>
-      <span id="toast-msg"></span>
-      <div class="toast-barra" id="toast-barra"><i id="toast-prog"></i></div>
-      <div class="toast-acciones">
-        <button id="toast-ok" type="button" class="primario"></button>
-        <button id="toast-cerrar" type="button">Después</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="firma-autor" aria-label="Hecho por Vicente M"><small>hecho por</small>Vicente M</div>
-  <div id="version"></div>
-  <div id="hint">Toca la pantalla para verla completa</div>
-  <script src="app.js"></script>
-  <script src="sustos.js"></script>
-  <script src="terror.js"></script>
+  <script src="tienda.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>

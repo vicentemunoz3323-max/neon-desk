@@ -1,10 +1,13 @@
+'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Puente seguro entre la página y el proceso principal
-contextBridge.exposeInMainWorld('actualizador', {
+contextBridge.exposeInMainWorld('tiendaApp', {
+  leer: () => ipcRenderer.invoke('tienda:leer'),
+  guardar: (datos) => ipcRenderer.invoke('tienda:guardar', datos),
+  abrirCarpeta: () => ipcRenderer.invoke('tienda:carpeta'),
   version: () => ipcRenderer.invoke('app:version'),
-  buscar: () => ipcRenderer.invoke('update:buscar'),
-  descargar: () => ipcRenderer.invoke('update:descargar'),
-  instalar: () => ipcRenderer.invoke('update:instalar'),
-  alCambiar: (fn) => ipcRenderer.on('update:estado', (_e, datos) => fn(datos))
+  reenfocar: () => ipcRenderer.invoke('app:reenfocar'),
+  buscarActualizacion: () => ipcRenderer.invoke('update:buscar'),
+  instalarActualizacion: () => ipcRenderer.invoke('update:instalar'),
+  alActualizar: (fn) => ipcRenderer.on('update:estado', (_e, d) => fn(d))
 });

@@ -1,71 +1,23 @@
 {
   "name": "neon-desk",
-  "version": "1.6.0",
-  "description": "Animación de escritorio de desarrollo web en Electron",
-  "author": {
-    "name": "Vicente M",
-    "email": "vicentemunoz3323@gmail.com"
-  },
+  "productName": "ORT Tienda",
+  "version": "2.0.0",
+  "description": "ORT Tienda · catálogo, carrito y calculadora",
   "main": "main.js",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/vicentemunoz3323-max/neon-desk.git"
-  },
-  "scripts": {
-    "start": "electron .",
-    "build": "electron-builder",
-    "release": "electron-builder --publish always"
-  },
-  "dependencies": {
-    "electron-updater": "^6.3.9"
-  },
-  "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^25.1.8"
-  },
+  "author": "Vicente Muñoz <vicentemunoz3323@gmail.com>",
+  "homepage": "https://github.com/vicentemunoz3323-max/neon-desk",
+  "repository": { "type": "git", "url": "https://github.com/vicentemunoz3323-max/neon-desk.git" },
+  "scripts": { "start": "electron .", "build": "electron-builder", "release": "electron-builder --publish always" },
+  "dependencies": { "electron-updater": "^6.3.9" },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^26.15.3" },
   "build": {
     "appId": "com.vicentem.neondesk",
-    "productName": "Neon Desk",
-    "files": [
-      "main.js",
-      "preload.js",
-      "index.html",
-      "app.js",
-      "style.css",
-      "navidad.css",
-      "terror.css",
-      "terror.js",
-      "sustos.css",
-      "sustos.js"
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "vicentemunoz3323-max",
-        "repo": "neon-desk",
-        "releaseType": "release"
-      }
-    ],
-    "win": {
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": true
-    },
-    "linux": {
-      "target": [
-        "deb",
-        "AppImage"
-      ],
-      "category": "Utility",
-      "maintainer": "Vicente M <vicentemunoz3323@gmail.com>"
-    },
-    "mac": {
-      "target": [
-        "dmg",
-        "zip"
-      ]
-    }
-  },
-  "homepage": "https://github.com/vicentemunoz3323-max/neon-desk"
+    "productName": "ORT Tienda",
+    "files": ["main.js", "preload.js", "index.html", "tienda.css", "tienda.js", "logo.png", "icons/**", "fonts/**"],
+    "publish": [{ "provider": "github", "owner": "vicentemunoz3323-max", "repo": "neon-desk", "releaseType": "release" }],
+    "linux": { "target": ["deb", "AppImage"], "category": "Office", "maintainer": "Vicente Muñoz <vicentemunoz3323@gmail.com>" },
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true },
+    "mac": { "target": ["dmg", "zip"] }
+  }
 }

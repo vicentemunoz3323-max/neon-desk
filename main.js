@@ -1,78 +1,111 @@
-const { app, BrowserWindow, ipcMain, Notification } = require('electron');
-const { autoUpdater } = require('electron-updater');
+'use strict';
+/* ============================================================
+   ORT TIENDA · proceso principal
+   - Una sola ventana, una sola instancia.
+   - Los datos de la tienda (productos, categorías, carrito y ventas) se guardan en
+     <userData>/tienda.json (por ejemplo ~/.config/ort-tienda/tienda.json).
+   - Actualizaciones por GitHub Releases (solo en la app instalada).
+   ============================================================ */
+const { app, BrowserWindow, ipcMain, shell, Notification, nativeImage } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
-let win = null;
+app.setName('ort-tienda');
+if (process.platform === 'linux') app.commandLine.appendSwitch('class', 'ort-tienda');
 
-/* ---------- Actualizaciones ---------- */
-autoUpdater.autoDownload = false;          // primero preguntamos al usuario
-autoUpdater.autoInstallOnAppQuit = true;   // si ya se descargó, se instala al cerrar
+const esPrincipal = app.requestSingleInstanceLock();
+if (!esPrincipal) app.quit();
 
-function enviar(estado, datos = {}) {
-  if (win && !win.isDestroyed()) win.webContents.send('update:estado', { estado, ...datos });
-}
-
-autoUpdater.on('checking-for-update', () => enviar('buscando'));
-autoUpdater.on('update-not-available', () => enviar('actual', { version: app.getVersion() }));
-autoUpdater.on('update-available', (info) => {
-  enviar('disponible', { version: info.version });
-  if (Notification.isSupported()) {
-    new Notification({ title: 'Neon Desk', body: `Nueva versión ${info.version} disponible` }).show();
-  }
+let ventana = null;
+app.on('second-instance', () => {
+  if (ventana && !ventana.isDestroyed()) { if (ventana.isMinimized()) ventana.restore(); ventana.show(); ventana.focus(); }
 });
-autoUpdater.on('download-progress', (p) => enviar('descargando', { porcentaje: Math.round(p.percent) }));
-autoUpdater.on('update-downloaded', (info) => enviar('lista', { version: info.version }));
-autoUpdater.on('error', (e) => enviar('error', { mensaje: e ? e.message : 'Error desconocido' }));
 
-async function buscarActualizaciones() {
-  if (!app.isPackaged) return enviar('dev');   // en "npm start" no hay nada que actualizar
-  try { await autoUpdater.checkForUpdates(); }
-  catch (e) { enviar('error', { mensaje: e.message }); }
-}
+/* ---------- Datos ---------- */
+const rutaDatos = () => path.join(app.getPath('userData'), 'tienda.json');
 
+ipcMain.handle('tienda:leer', () => {
+  try { return JSON.parse(fs.readFileSync(rutaDatos(), 'utf8')); } catch (e) { return null; }
+});
+ipcMain.handle('tienda:guardar', (_e, datos) => {
+  try {
+    const texto = JSON.stringify(datos);
+    if (texto.length > 50 * 1024 * 1024) return { ok: false, error: 'Los datos son demasiado grandes.' };
+    fs.mkdirSync(path.dirname(rutaDatos()), { recursive: true });
+    const tmp = rutaDatos() + '.tmp';
+    fs.writeFileSync(tmp, texto);
+    fs.renameSync(tmp, rutaDatos());   // se escribe completo o no se escribe
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('tienda:carpeta', () => shell.openPath(app.getPath('userData')));
 ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('update:buscar', () => buscarActualizaciones());
-ipcMain.handle('update:descargar', async () => {
-  try { await autoUpdater.downloadUpdate(); }
-  catch (e) { enviar('error', { mensaje: e.message }); }
+// Bug de Electron en Linux: después de un diálogo los campos dejan de recibir teclado
+ipcMain.handle('app:reenfocar', (e) => {
+  const w = BrowserWindow.fromWebContents(e.sender);
+  if (w && !w.isDestroyed()) { w.blur(); w.focus(); w.webContents.focus(); }
+  return true;
 });
-ipcMain.handle('update:instalar', () => autoUpdater.quitAndInstall());
 
 /* ---------- Ventana ---------- */
+function icono() {
+  const img = nativeImage.createFromPath(path.join(__dirname, 'icons', '48x48.png'));
+  const hd = path.join(__dirname, 'icons', '96x96.png');
+  if (!img.isEmpty() && fs.existsSync(hd)) img.addRepresentation({ scaleFactor: 2, buffer: fs.readFileSync(hd) });
+  return img.isEmpty() ? path.join(__dirname, 'logo.png') : img;
+}
+
 function crearVentana() {
-  win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 640,
-    minHeight: 400,
-    backgroundColor: '#071a44',
-    autoHideMenuBar: true,
-    title: 'Neon Desk',
-    webPreferences: {
-      contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
+  ventana = new BrowserWindow({
+    width: 1280, height: 860, minWidth: 820, minHeight: 560,
+    backgroundColor: '#eceff3', autoHideMenuBar: true, icon: icono(),
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
-
-  // F11 pantalla completa, Esc para salir de ella
-  win.webContents.on('before-input-event', (_e, input) => {
-    if (input.type !== 'keyDown') return;
-    if (input.key === 'F11') win.setFullScreen(!win.isFullScreen());
-    if (input.key === 'Escape' && win.isFullScreen()) win.setFullScreen(false);
+  ventana.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
   });
-
-  // Revisión automática al abrir (solo en la app instalada)
-  win.webContents.once('did-finish-load', () => {
-    if (app.isPackaged) setTimeout(buscarActualizaciones, 3000);
-  });
+  ventana.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault(); });
+  ventana.on('closed', () => { ventana = null; });
+  ventana.loadFile(path.join(__dirname, 'index.html'));
 }
 
 app.whenReady().then(() => {
+  if (!esPrincipal) return;
   crearVentana();
-  // y otra revisión cada hora
-  setInterval(() => { if (app.isPackaged) buscarActualizaciones(); }, 60 * 60 * 1000);
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) crearVentana(); });
+  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) crearVentana(); });
 });
-
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+/* ---------- Actualizaciones (GitHub Releases) ---------- */
+let autoUpdater = null;
+try { ({ autoUpdater } = require('electron-updater')); } catch (e) { console.log('[update] falta electron-updater: corre "npm install"'); }
+
+function enviarUpdate(estado, datos = {}) {
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('update:estado', { estado, ...datos });
+}
+if (autoUpdater) {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('checking-for-update', () => enviarUpdate('buscando'));
+  autoUpdater.on('update-not-available', () => enviarUpdate('actual', { version: app.getVersion() }));
+  autoUpdater.on('update-available', (info) => {
+    enviarUpdate('disponible', { version: info.version });
+    if (Notification.isSupported()) new Notification({ title: 'ORT Tienda', body: `Nueva versión ${info.version}: se está descargando.` }).show();
+  });
+  autoUpdater.on('download-progress', (p) => enviarUpdate('descargando', { porcentaje: Math.round(p.percent) }));
+  autoUpdater.on('update-downloaded', (info) => enviarUpdate('lista', { version: info.version }));
+  autoUpdater.on('error', (e) => enviarUpdate('error', { mensaje: e ? String(e.message).split('\n')[0] : 'Error desconocido' }));
+}
+async function buscarActualizaciones() {
+  if (!autoUpdater) return enviarUpdate('error', { mensaje: 'Falta electron-updater. Corre "npm install".' });
+  if (!app.isPackaged) return enviarUpdate('dev');
+  try { await autoUpdater.checkForUpdates(); } catch (e) { enviarUpdate('error', { mensaje: String(e.message).split('\n')[0] }); }
+}
+ipcMain.handle('update:buscar', () => buscarActualizaciones());
+ipcMain.handle('update:instalar', () => { if (autoUpdater) autoUpdater.quitAndInstall(); });
+app.whenReady().then(() => {
+  if (!app.isPackaged || !esPrincipal) return;
+  setTimeout(buscarActualizaciones, 5000);
+  setInterval(buscarActualizaciones, 60 * 60 * 1000);
+});
